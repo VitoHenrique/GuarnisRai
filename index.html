@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GuarnisRai | A Lenda da Lua de Sangue</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Cinzel Decorative (Títulos) e Lato (Texto) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Configurações Customizadas do Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        blood: {
+                            500: '#ff4d4d',
+                            600: '#dc2626',
+                            700: '#b91c1c',
+                            800: '#991b1b',
+                            900: '#450a0a', // Sangue seco/escuro
+                        },
+                        shadow: '#0a0a0a',
+                    },
+                    fontFamily: {
+                        serif: ['"Cinzel Decorative"', 'serif'],
+                        sans: ['"Lato"', 'sans-serif'],
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050505;
+            color: #e5e5e5;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #000;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #7f1d1d;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #991b1b;
+        }
+
+        /* Efeito de Brilho Vermelho */
+        .glow-text {
+            text-shadow: 0 0 20px rgba(220, 38, 38, 0.6);
+        }
+        
+        .moon-glow {
+            box-shadow: 0 0 100px 20px rgba(185, 28, 28, 0.4);
+        }
+
+        /* Classe utilitária para imagens placeholders */
+        .image-overlay {
+            position: relative;
+        }
+        .image-overlay::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, transparent 0%, #050505 100%);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="relative">
+
+    <!-- Canvas para Partículas (Brasas/Sangue) -->
+    <canvas id="particleCanvas" class="fixed top-0 left-0 w-full h-full pointer-events-none z-0 opacity-60"></canvas>
+
+    <!-- Navegação -->
+    <nav class="fixed w-full z-50 top-0 transition-all duration-300 bg-black/80 backdrop-blur-md border-b border-blood-900/50 py-4">
+        <div class="container mx-auto px-6 flex justify-between items-center">
+            <a href="#" class="text-2xl md:text-3xl font-serif font-bold text-blood-600 tracking-widest hover:text-white transition-colors glow-text">
+                GUARNISRAI
+            </a>
+            <div class="hidden md:flex space-x-8 font-sans text-sm uppercase tracking-widest">
+                <a href="#historia" class="hover:text-blood-500 transition-colors">A Lenda</a>
+                <a href="#trailer" class="hover:text-blood-500 transition-colors">Trailer</a>
+                <a href="#criador" class="hover:text-blood-500 transition-colors">O Criador</a>
+            </div>
+            <!-- Mobile Menu Button -->
+            <button class="md:hidden text-white" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-black border-t border-blood-900 p-4 text-center space-y-4">
+            <a href="#historia" class="block hover:text-blood-500">A Lenda</a>
+            <a href="#trailer" class="block hover:text-blood-500">Trailer</a>
+            <a href="#criador" class="block hover:text-blood-500">O Criador</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative min-h-screen flex items-center justify-center overflow-hidden z-10 pt-20">
+        <!-- Lua de Sangue (CSS Puro) -->
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 md:w-96 md:h-96 bg-gradient-radial from-blood-700 to-black rounded-full opacity-40 blur-xl animate-pulse-slow -z-10"></div>
+        <div class="absolute top-1/4 left-1/2 transform -translate-x-1/2 w-[500px] h-[500px] bg-blood-900/20 rounded-full blur-3xl -z-10"></div>
+
+        <div class="container mx-auto px-6 text-center relative z-20">
+            <div class="mb-4 inline-block">
+                <i data-lucide="sword" class="w-12 h-12 text-blood-600 mx-auto mb-4 animate-float"></i>
+            </div>
+            <h1 class="text-5xl md:text-8xl font-serif font-black text-white mb-6 tracking-widest leading-tight glow-text">
+                GUARNISRAI
+            </h1>
+            <p class="text-lg md:text-2xl text-gray-400 font-sans font-light tracking-[0.2em] mb-10 max-w-2xl mx-auto">
+                A LUA SANGRA. AS SOMBRAS SE ERGUEM. <br>
+                <span class="text-blood-500 font-bold">A LÂMINA É A ÚNICA LEI.</span>
+            </p>
+            
+            <div class="flex flex-col md:flex-row justify-center gap-6">
+                <a href="#trailer" class="group relative px-8 py-4 bg-transparent border border-blood-600 text-blood-500 font-bold uppercase tracking-widest overflow-hidden transition-all hover:text-white hover:border-blood-500">
+                    <span class="absolute w-0 h-0 transition-all duration-500 ease-out bg-blood-600 rounded-full group-hover:w-80 group-hover:h-80 -ml-2 -mt-2 opacity-20"></span>
+                    <span class="relative flex items-center gap-2"><i data-lucide="play-circle" class="w-5 h-5"></i> Ver Trailer</span>
+                </a>
+                <a href="#historia" class="px-8 py-4 bg-blood-900/20 border border-gray-800 text-gray-400 font-bold uppercase tracking-widest hover:bg-blood-900/40 hover:text-white transition-all">
+                    Descobrir
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Seção: História / Lore -->
+    <section id="historia" class="relative py-24 bg-gradient-to-b from-black via-stone-950 to-black z-10 border-t border-blood-900/30">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <!-- Texto -->
+                <div class="order-2 md:order-1 space-y-8">
+                    <h2 class="text-4xl md:text-5xl font-serif text-white border-l-4 border-blood-600 pl-6">
+                        O Ritual da <span class="text-blood-600">Sombra</span>
+                    </h2>
+                    <div class="text-gray-400 font-sans text-lg leading-relaxed space-y-6">
+                        <p>
+                            A profecia era clara, mas a humanidade ignorou os sinais. Os <strong class="text-white">Magos das Sombras</strong> despertaram, corrompendo o céu noturno e transformando a luz prateada da lua em um carmesim profundo e aterrorizante.
+                        </p>
+                        <p>
+                            Você assume o manto do último Samurai guardião. Enquanto a lua se enche de sangue, os poderes das trevas crescem. Sua missão não é apenas sobrevivência, é purificação.
+                        </p>
+                        <p>
+                            Cada mago derrotado impede que a escuridão devore o mundo permanentemente. Com sua katana e a disciplina ancestral, você é a única barreira entre a humanidade e a noite eterna.
+                        </p>
+                    </div>
+                    
+                    <!-- Stats / Features -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-gray-800">
+                        <div class="text-center">
+                            <i data-lucide="moon" class="w-8 h-8 mx-auto text-blood-500 mb-2"></i>
+                            <span class="block text-sm text-gray-500 uppercase">Atmosfera</span>
+                            <span class="block text-white font-serif">Sombria</span>
+                        </div>
+                        <div class="text-center">
+                            <i data-lucide="swords" class="w-8 h-8 mx-auto text-blood-500 mb-2"></i>
+                            <span class="block text-sm text-gray-500 uppercase">Combate</span>
+                            <span class="block text-white font-serif">Preciso</span>
+                        </div>
+                        <div class="text-center">
+                            <i data-lucide="skull" class="w-8 h-8 mx-auto text-blood-500 mb-2"></i>
+                            <span class="block text-sm text-gray-500 uppercase">Inimigos</span>
+                            <span class="block text-white font-serif">Magos</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Imagem Decorativa -->
+                <div class="order-1 md:order-2 relative group">
+                    <div class="absolute inset-0 bg-blood-600 blur opacity-20 group-hover:opacity-30 transition-opacity duration-500"></div>
+                    <!-- Placeholder Artístico -->
+                    <div class="relative w-full h-[500px] bg-gray-900 overflow-hidden border border-gray-800 image-overlay shadow-2xl shadow-blood-900/20">
+                        <img src="https://images.unsplash.com/photo-1514539079130-25950c84af65?q=80&w=2069&auto=format&fit=crop" 
+                             alt="Samurai Silhouette" 
+                             class="w-full h-full object-cover opacity-60 grayscale hover:grayscale-0 transition-all duration-700 hover:scale-105 mix-blend-overlay">
+                        
+                        <!-- Overlay de texto flutuante na imagem -->
+                        <div class="absolute bottom-10 left-10 right-10 z-20">
+                            <h3 class="text-2xl font-serif text-white mb-2">Arte da Espada</h3>
+                            <p class="text-sm text-gray-300">Domine a técnica antes que o sangue termine de cair.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Seção: Trailer (Embed) -->
+    <section id="trailer" class="py-24 bg-black relative z-10">
+        <div class="container mx-auto px-6 text-center">
+            <div class="mb-12">
+                <span class="text-blood-600 tracking-[0.3em] text-sm font-bold uppercase">Trailer</span>
+                <h2 class="text-4xl md:text-5xl font-serif text-white mt-2 glow-text">Testemunhe o Caos</h2>
+            </div>
+
+            <!-- Container Responsivo para Vídeo -->
+            <div class="max-w-5xl mx-auto relative">
+                <!-- Moldura Estilizada -->
+                <div class="absolute -inset-1 bg-gradient-to-r from-blood-900 via-blood-600 to-blood-900 opacity-50 blur-sm"></div>
+                
+                <div class="relative bg-black border border-gray-800 aspect-video shadow-2xl flex items-center justify-center overflow-hidden">
+                    <!-- Player de Vídeo Local -->
+                    <!-- Certifique-se de que o arquivo de vídeo esteja na pasta correta -->
+                    <video controls class="w-full h-full object-cover z-10">
+                        <source src="./arquivos/1121.mp4" type="video/mp4">
+                        Seu navegador não suporta a reprodução de vídeos.
+                    </video>
+                    
+                    <!-- Ícone de fundo caso o vídeo demore a carregar -->
+                    <div class="absolute inset-0 flex items-center justify-center z-0">
+                        <div class="text-center opacity-20">
+                            <i data-lucide="film" class="w-16 h-16 text-gray-500 mx-auto mb-4"></i>
+                            <p class="text-gray-500">Carregando vídeo...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Seção: O Desenvolvedor -->
+    <section id="criador" class="py-24 bg-stone-950 relative z-10 border-t border-blood-900/30">
+        <div class="container mx-auto px-6">
+            <div class="max-w-4xl mx-auto bg-black/50 backdrop-blur-sm border border-gray-800 p-8 md:p-12 rounded-lg shadow-lg relative overflow-hidden">
+                <!-- Detalhe decorativo -->
+                <div class="absolute top-0 left-0 w-1 h-full bg-blood-600"></div>
+                
+                <div class="flex flex-col md:flex-row gap-10 items-center">
+                    <!-- Foto do Dev -->
+                    <div class="relative w-40 h-40 md:w-48 md:h-48 flex-shrink-0">
+                        <div class="absolute inset-0 bg-blood-600 rounded-full blur opacity-40 animate-pulse"></div>
+                        <!-- Placeholder Imagem Dev (Revertido) -->
+                        <img src="./arquivos/unnamed.png" 
+                             alt="Vitor Henrique Guarnieri" 
+                             class="relative w-full h-full rounded-full object-cover border-2 border-blood-800 shadow-xl grayscale hover:grayscale-0 transition-all duration-500">
+                    </div>
+
+                    <div class="text-center md:text-left">
+                        <h3 class="text-sm text-blood-500 uppercase tracking-widest font-bold mb-2">Desenvolvedor Solo</h3>
+                        <h2 class="text-3xl md:text-4xl font-serif text-white mb-4">Vitor Henrique Guarnieri</h2>
+                        
+                        <p class="text-gray-400 mb-6 leading-relaxed">
+                            Estudante e desenvolvedor apaixonado por narrativas sombrias e mecânicas desafiadoras. O projeto <em class="text-white">GuarnisRai</em> foi meticulosamente desenvolvido ao longo de <strong class="text-blood-500">um ano de trabalho intenso</strong> durante minha formação no <strong class="text-white">Senac</strong>.
+                        </p>
+                        <p class="text-gray-400 mb-8">
+                            Cada pixel, cada linha de código e cada mecânica de combate reflete minha dedicação em criar uma experiência única de ação e atmosfera.
+                        </p>
+
+
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black border-t border-gray-900 py-10 relative z-10">
+        <div class="container mx-auto px-6 text-center">
+            <p class="font-serif text-2xl text-blood-900 font-bold mb-4">GUARNISRAI</p>
+            <p class="text-gray-600 text-sm">
+                &copy; 2023-2024 Vitor Henrique Guarnieri. Todos os direitos reservados. <br>
+                Projeto desenvolvido no Senac.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Inicializar Ícones Lucide
+        lucide.createIcons();
+
+        // Sistema de Partículas (Efeito de Brasas/Sangue)
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let particles = [];
+        const particleCount = 60;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5; // Tamanho pequeno
+                this.speedX = Math.random() * 1 - 0.5; // Vento leve lateral
+                this.speedY = Math.random() * 1 + 0.2; // Caindo ou subindo devagar (brasas sobem, sangue cai, vamos fazer subir tipo brasas)
+                
+                // Cor: Variações de vermelho sangue
+                const colors = ['#ff4d4d', '#dc2626', '#7f1d1d'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.opacity = Math.random() * 0.5 + 0.1;
+            }
+
+            update() {
+                this.y -= this.speedY; // Subindo (brasas)
+                this.x += this.speedX;
+                this.opacity -= 0.002;
+
+                if (this.y < 0 || this.opacity <= 0) {
+                    this.reset();
+                    this.y = canvas.height; // Reiniciar lá embaixo
+                }
+            }
+
+            draw() {
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+
+            requestAnimationFrame(animateParticles);
+        }
+
+        initParticles();
+        animateParticles();
+    </script>
+</body>
+</html>
